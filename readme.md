@@ -74,12 +74,21 @@ This will create a node called *Skippy* under *User Defined Reports*
 
 ## Tests
 The repository includes a suite of tests written using the utPLSQL 3.x framework.
-You can [find utPLSQL here.](https://github.com/utPLSQL/utPLSQL)
-With utPlSQL installed, you can execute the tests by deploying the test packages and then running the script :
+You can [find utPLSQL here.](https://github.com/utPLSQL/utPLSQL).
+
+With utPLSQL installed, you can execute the tests by deploying the test packages and then running them.
+
+To install the test packages, go to the *tests* directory and run :
+```
+install_tests.sql
+```
+
+Then, to execute the tests themselves :
 
 ```
 run_all_tests.sql
 ```
+
 ## Why call it Skippy ?
 
 In honour of "Uncle Steve". You can [read the full story here.](https://wp.me/pweWl-1Db)

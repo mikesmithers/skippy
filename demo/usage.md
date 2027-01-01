@@ -135,3 +135,11 @@ To see the current logging level :
 ```sql
 select skippy.current_setting('level') from dual;
 ```
+
+## Show current version of Skippy
+
+To see the currently installed version of Skippy :
+
+```sql
+select skippy.skippy_version from dual;
+```
