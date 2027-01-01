@@ -50,6 +50,12 @@ create or replace package body skippy as
     end legacy_members;    
     -- Public 
     
+    function skippy_version return varchar2
+    is
+    begin
+        return GC_SKIPPY_VERSION;
+    end;
+    
     function db_version return number
     is
     begin

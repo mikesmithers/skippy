@@ -1,6 +1,6 @@
 clear screen
 exec dbms_session.modify_package_state(dbms_session.reinitialize);
-set serverout on
+set serverout on size unlimited
 
 column db_version new_value v_version noprint
 

@@ -23,8 +23,11 @@ create or replace package skippy as
 -- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 -- SOFTWARE.
 -------------------------------------------------------------------------------------
+    GC_SKIPPY_VERSION constant varchar2(10) := '1.0.0';
     GC_MAX_MSG_LEN constant pls_integer := 4000; -- max length of a message
 
+    function skippy_version return varchar2;
+    
     function db_version return number;
     
     procedure set_msg_group( i_group in skippy_logs.message_group%type);
