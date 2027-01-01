@@ -154,19 +154,20 @@ create or replace package body skippy as
         i_msg_type in skippy_logs.message_type%type default 'I',
         i_source in skippy_logs.log_source%type default null,
         i_line_no in pls_integer default null,
-        i_group in skippy_logs.message_group%type default null)
+        i_group in skippy_logs.message_group%type default null,
+        i_extra in clob default null)
     is
         v_owner user_users.username%type := null;
         v_name user_objects.object_name%type := null;
         v_line number := null;
         v_type user_objects.object_type%type := null;
-        
-        v_start pls_integer := 1;
-        v_len pls_integer;
+
         v_member varchar2(128);
         
-        v_msg_chunk skippy_logs.message%type;
-        
+        v_msg skippy_logs.message%type;
+        v_extra clob;
+        C_EXTRA_MESSAGE constant varchar2(50) := 'Message stored in MESSAGE_CLOB column';
+
         pragma autonomous_transaction;
     begin
         if not logit( i_msg_type) then
@@ -194,52 +195,62 @@ create or replace package body skippy as
             end if;
         end if;
         
-        v_len := nvl( length( i_msg), 0);
+        
+        if nvl(length(i_msg), 0) > GC_MAX_MSG_LEN then
+            v_extra := i_msg;
+            v_msg := C_EXTRA_MESSAGE;
+        else
+            v_msg := i_msg;
+        end if;
 
-        while v_start <= v_len loop
-            -- For 11g, we need an intermediate variable to store any long messages
-            -- as otherwise, we'll get ORA-01461 : Can only bind a long variable for insert into a LONG column
-            v_msg_chunk := substr(i_msg, v_start, GC_MAX_MSG_LEN);
-            insert into skippy_logs(
-                id,
-                log_ts,
-                username,
-                os_user,
-                instance,
-                sid,
-                serial,
-                log_source,
-                line_no,
-                message_type,
-                message_group,
-                message)
-            values(
-                skippy_logs_id_seq.nextval, -- id,
-                systimestamp, -- log_ts
-                sys_context('userenv', 'session_user'), -- username
-                sys_context('userenv', 'os_user'), -- os_user
-                sys_context('userenv', 'instance'), -- instance
-                sys_context('userenv', 'sid'), -- sid
-                dbms_debug_jdwp.current_session_serial, -- serial#
-                v_name, -- log_source
-                v_line, -- line_no
-                nvl(i_msg_type, 'A'), -- message_type
-                nvl(i_group, g_msg_group), -- message_group
-                v_msg_chunk); -- message
+        if i_extra is not null then
+            v_extra := v_extra||chr(10)||i_extra;
+        end if;
 
-            v_start := v_start + GC_MAX_MSG_LEN;
-            commit;
+        insert into skippy_logs
+        (
+            id,
+            log_ts,
+            username,
+            os_user,
+            instance,
+            sid,
+            serial,
+            log_source,
+            line_no,
+            message_type,
+            message_group,
+            message,
+            message_clob
+        )
+        values
+        (
+            skippy_logs_id_seq.nextval, -- id,
+            systimestamp, -- log_ts
+            sys_context('userenv', 'session_user'), -- username
+            sys_context('userenv', 'os_user'), -- os_user
+            sys_context('userenv', 'instance'), -- instance
+            sys_context('userenv', 'sid'), -- sid
+            dbms_debug_jdwp.current_session_serial, -- serial#
+            v_name, -- log_source
+            v_line, -- line_no
+            nvl(i_msg_type, 'A'), -- message_type
+            nvl(i_group, g_msg_group), -- message_group
+            v_msg,  -- message
+            v_extra -- extra
+        );
 
-            -- Output to console if enabled
-            -- This is in a nested block so that any error is non-fatal
-            begin
-                if g_interactive = 'Y' then
-                    dbms_output.put_line(v_msg_chunk);
-                end if;
-            exception
-                when others then null;
-            end;
-        end loop;    
+        commit;
+
+        -- Output the message ( but not the message_clob) to console if enabled
+        -- This is in a nested block so that any error is non-fatal
+        begin
+            if g_interactive = 'Y' then
+                dbms_output.put_line(v_msg);
+            end if;
+        exception
+            when others then null;
+        end;
     exception
         when others then null;
     end log;    

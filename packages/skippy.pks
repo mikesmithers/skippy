@@ -23,7 +23,7 @@ create or replace package skippy as
 -- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 -- SOFTWARE.
 -------------------------------------------------------------------------------------
-    GC_SKIPPY_VERSION constant varchar2(10) := '1.0.0';
+    GC_SKIPPY_VERSION constant varchar2(10) := '1.1.0';
     GC_MAX_MSG_LEN constant pls_integer := 4000; -- max length of a message
 
     function skippy_version return varchar2;
@@ -71,7 +71,8 @@ create or replace package skippy as
         i_msg_type in skippy_logs.message_type%type default 'I',
         i_source in skippy_logs.log_source%type default null,
         i_line_no in pls_integer default null,
-        i_group in skippy_logs.message_group%type default null);
+        i_group in skippy_logs.message_group%type default null,
+        i_extra in clob default null);
         
     -- Log the current sys_context('userenv') parameter settings where they are not null
     procedure env(
