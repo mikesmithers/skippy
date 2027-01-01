@@ -240,9 +240,9 @@ as
     procedure long_message
     is
         v_actual skippy_logs%rowtype;
-        v_last_id skippy_logs.id%type;
-        v_first_id skippy_logs.id%type;
+        v_id skippy_logs.id%type;
         v_message varchar2(32000);
+        v_msg_clob varchar2(32000);
     begin 
         -- Setup
         set_globals;
@@ -256,23 +256,20 @@ as
         
         -- Validate
         
-        -- last id
         select max(id)
-        into v_last_id
+        into v_id
         from skippy_logs
         where log_source = 'SKIPPY_LOG_UT.LONG_MESSAGE';
 
-        select max(id)
-        into v_first_id
-        from skippy_logs
-        where log_source = 'SKIPPY_LOG_UT.LONG_MESSAGE'
-        and id < v_last_id;
-
-        -- First chunk
         select *
         into v_actual
         from skippy_logs
-        where id = v_first_id;
+        where id = v_id;
+        
+        --
+        -- Cannot use the equal matcher to compare clob to varchar in UtPLSQL 3.14
+        -- so...
+        v_msg_clob := v_actual.message_clob;
         
         ut.expect(g_log_rec.username).to_(equal(v_actual.username));
         ut.expect(g_log_rec.os_user).to_(equal(v_actual.os_user));
@@ -282,23 +279,8 @@ as
         ut.expect(g_log_rec.log_source).to_(equal(v_actual.log_source));
         ut.expect(g_log_rec.message_type).to_(equal(v_actual.message_type));
         ut.expect(v_actual.message_group).to_(be_null());
-        ut.expect(substr(v_message, 1, 4000)).to_(equal(v_actual.message));
-        
-        -- Second message chunk
-        select *
-        into v_actual
-        from skippy_logs
-        where id = v_last_id;
-
-        ut.expect(g_log_rec.username).to_(equal(v_actual.username));
-        ut.expect(g_log_rec.os_user).to_(equal(v_actual.os_user));
-        ut.expect(g_log_rec.instance).to_(equal(v_actual.instance));
-        ut.expect(g_log_rec.sid).to_(equal(v_actual.sid));
-        ut.expect(g_log_rec.serial).to_(equal(v_actual.serial));
-        ut.expect(g_log_rec.log_source).to_(equal(v_actual.log_source));
-        ut.expect(g_log_rec.message_type).to_(equal(v_actual.message_type));
-        ut.expect(v_actual.message_group).to_(be_null());
-        ut.expect(substr(v_message, 4001)).to_(equal(v_actual.message));
+        ut.expect(v_actual.message).to_(equal('Message stored in MESSAGE_CLOB column'));
+        ut.expect(v_msg_clob).to_(equal(v_message));
 
         -- teardown
         remove_log_records('LONG_MESSAGE');
