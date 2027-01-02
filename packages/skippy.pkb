@@ -150,7 +150,7 @@ create or replace package body skippy as
     
     
     procedure log(
-        i_msg in varchar2,
+        i_msg in varchar2 default null,
         i_msg_type in skippy_logs.message_type%type default 'I',
         i_source in skippy_logs.log_source%type default null,
         i_line_no in pls_integer default null,

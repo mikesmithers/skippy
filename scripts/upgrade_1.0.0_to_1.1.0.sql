@@ -3,6 +3,7 @@
 -- Follow the standard install instructions instead.
 
 alter table skippy_logs add message_clob clob;
+alter table skippy_logs modify message null;
 
 comment on column skippy_logs.message_clob is 'Long messages may be held in this column. NOTE - if i_msg and i_extra values are included in the same call to SKIPPY.LOG then the i_extra contents will appear first, followed by i_msg';
 

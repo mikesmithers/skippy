@@ -10,7 +10,7 @@ create table skippy_logs(
     line_no number,
     message_type varchar2(25) not null,
     message_group varchar2(4000),
-    message varchar2(4000) not null,
+    message varchar2(4000),
     message_clob clob,
     constraint skippy_logs_pk primary key (id),
     constraint skippy_logs_message_types_fk foreign key (message_type) references skippy_message_types(cid))
