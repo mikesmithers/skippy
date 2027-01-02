@@ -16,6 +16,14 @@ as
     procedure jack;
     procedure skund;
 
+    procedure clob_message;
+    procedure params_and_message
+    ( 
+        i_number in number default 87, 
+        i_date in date default sysdate, 
+        i_varchar in varchar2 default 'Got a spring in my step !'
+    );
+    
     procedure run_all;
 end demo;
 /

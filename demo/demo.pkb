@@ -54,6 +54,10 @@ create or replace package body demo as
         skippy.log(q'[What's that Skippy ?]');
         -- ...but this one will
         skippy.log('Down a mine shaft ?', 'W');
+        
+        -- Reset the log level back to the default - A(ll)
+        skippy.set_log_level('A');
+        
     end jack;
     
     procedure skund 
@@ -63,7 +67,29 @@ create or replace package body demo as
     exception when others then  
         dbms_output.put_line(skippy.get_err);
     end skund;
+    
+    procedure clob_message
+    is
+    begin
+        skippy.log( i_extra => 'Sorry was that CLOBBER or Cobber ?');
+    end;
 
+    procedure params_and_message
+    ( 
+        i_number in number default 87, 
+        i_date in date default sysdate, 
+        i_varchar in varchar2 default 'Got a spring in my step !'
+    )
+    is
+        v_params varchar2(4000);
+    begin
+        skippy.add_param( 'I_NUMBER', i_number, v_params);
+        skippy.add_param( 'I_DATE', i_date, v_params);
+        skippy.add_param( 'I_VARCHAR', i_varchar, v_params);
+        
+        skippy.log('Parameter values ? Have a look in MESSAGE_CLOB', i_extra => v_params);
+    end;
+    
     procedure run_all
     is
     begin
@@ -80,6 +106,9 @@ create or replace package body demo as
         
         -- Explicitly set the message group
         skippy.log('No worries', i_group=> 'TROUPE');
+        
+        clob_message;
+        params_and_message;
     end run_all;    
 end demo;
 /

@@ -15,14 +15,15 @@
 		<query>
 			<sql><![CDATA[select 
     id, log_ts, username, os_user, instance, sid, serial, 
-    log_source, line_no, message_type, message_group, message
+    log_source, line_no, message_type, message_group, message,
+    message_clob
 from skippy_logs
 where log_ts >= systimestamp - (nvl(:hrs,1)/24)]]></sql>
 			<binds>
 				<bind id="hrs">
 					<prompt><![CDATA[Number of hours]]></prompt>
 					<tooltip><![CDATA[Number of Hours to look back ( up to midnight this morning)]]></tooltip>
-					<value><![CDATA[NULL_VALUE]]></value>
+					<value><![CDATA[1]]></value>
 					<bracket><![CDATA[null]]></bracket>
 				</bind>
 			</binds>
@@ -65,6 +66,7 @@ order by log_ts desc]]></sql>
 			<sql><![CDATA[select
     id, log_ts, username, os_user, instance, sid, serial, 
     log_source, line_no, message_type, message_group, message,
+    message_clob,
     log_ts - lag(log_ts) over (order by log_ts) as duration
 from skippy_logs
 where log_ts >= nvl(to_date(:ts, 'DD-MON-YYYY'), trunc(sysdate))
