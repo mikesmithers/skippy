@@ -30,6 +30,21 @@ skippy.log('Morning everyone !');
 
 ![The message record inserted into SKIPPY_LOGS](../img/simple_log.png)
 
+If the message is over 4000 bytes, it will be saved in the MESSAGE_CLOB column rather than the MESSAGE column.
+You can explicitly save a message as a CLOB by specifying the i_extra parameter when calling skippy :
+
+```sql
+skippy.log( i_extra => 'Sorry was that CLOBBER or Cobber ?');
+```
+
+You can also save messages to both the MESSAGE and MESSAGE_CLOB on the same record :
+
+```sql
+skippy.log('Parameter values ? Have a look in MESSAGE_CLOB', i_extra => v_params);
+```
+
+![Message and parameters on the same record](../img/long_message.png)
+
 To capture userenv parameter settings :
 
 ```sql
@@ -75,6 +90,8 @@ end;
 /
 ```
 ![Parameter List](../img/interactive_output.png)
+
+**Note** - Only values in the MESSAGE column are displayed, not the MESSAGE_CLOB column.
 
 ## Grouping Messages
 
