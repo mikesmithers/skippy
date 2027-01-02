@@ -204,7 +204,7 @@ create or replace package body skippy as
         end if;
 
         if i_extra is not null then
-            v_extra := v_extra||chr(10)||i_extra;
+            v_extra := case when v_extra is not null then v_extra||chr(10)||i_extra else i_extra end;
         end if;
 
         insert into skippy_logs
